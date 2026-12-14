@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %} Grano d'Ouro - Restaurante{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css')}}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <a href="/">Grano d'Ouro</a>
+        </div>
+        <div class="nav-links">
+            <a href="/">Cardápio</a>
+            <a href="/pedidos">Informações</a>
+            <a href="/cadastro" class="btn-destaque">Reserva</a>
+        </div>
+    </nav>
+    <main class="container">
+        {% with msgs = get flashed_messages(width_categories=true) %}
+            {% if msgs %}
+                {% for cat, msg in msgs %}
+                <div class="alerta {{ cat }}">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block conteudo %}{% endblock %}
+    </main>
+    
+    <footer class="footer">
+        <p>Grano d'Ouro &copy; <span id="ano"></span> - Projeto Web com Python, Flask e Sqlite</p>
+    </footer>
+
+    <script>
+        document.getElementById("ano").textContent = new Date().getFullYear
+    </script>
+</body>
+</html>
