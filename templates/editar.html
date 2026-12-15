@@ -1,0 +1,50 @@
+{% extends base.html %}
+
+{% block titulo %}Editar Prato - Grano d'Ouro{% endblock %}
+
+{% block conteudo %}
+    <h1>Editar: {{ prato['nome'] }}</h1>
+
+    <form method="POST" class="formulario">
+        <div class="campo">
+            <label for="nome">Nome do Prato:</label>
+            <input type="text" name="nome" id="nome" value="{{ prato['nome'] }}" required>
+        </div>
+
+        <div class="campo-duplo">
+            <div class="campo">
+                <label for="categoria">Categoria</label>
+                <select name="categoria" id="categoria">
+                    <option value="Pizzas"{% if prato['categoria'] == 'Pizzas' %}selected{% endif %}>Pizzas</option>
+                    <option value="Pizzas"{% if prato['categoria'] == 'Sobremesas' %}selected{% endif %}>Sobremesas</option>
+                    <option value="Pizzas"{% if prato['categoria'] == 'Bebidas' %}selected{% endif %}>Bebidas</option>
+                </select>
+            </div>
+
+            <div class="campo">
+                <label for="preco">Preço (R$)</label>
+                <input type="number" name="preco" id="preco" step="0.01" min="1" value="{{ prato['preco'] }}" required>
+            </div>
+        </div>
+
+        <div class="campo">
+            <label for="imagem_url">Link da Foto</label>
+            <input type="url" name="imagem_url" id="imagem_url" value="{{ prato['imagem_url'] or '' }}">
+        </div>
+
+        <div class="campo">
+            <label for="descricao">Descrição / Ingredientes</label>
+            <textarea name="descricao" id="descricao" rows="3" required>{{ prato['descricao'] }}</textarea>
+        </div>
+
+        <div class="campo-checkbox">
+            <input type="checkbox" id="disponivel" name="disponivel" {% if  prato['disponivel'] == 1 %}checked{% endif %}>
+            <label for="disponivel">Prato disponível para pedidos (desmarque se estiver esgotado)</label>
+        </div>
+
+        <div class="botoes">
+            <button type="submit" class="btn-salvar">Salvar Alterações</button>
+            <a href="/" class="btn-cancelar">Cancelar</a>
+        </div>
+    </form>
+{% endblock %}

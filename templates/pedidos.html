@@ -1,0 +1,114 @@
+{% extends base.html %}
+
+{% block titulo %}Pedidos & Cozinha - Grano d'Ouro{% endblock %}
+
+{% block conteudo %}
+    <h1>Fazer Pedido</h1>
+
+    <form method="POST" class="formulario">
+        <div class="campo">
+            <label for="cliente">Nome do Cliente</label>
+            <input type="text" name="cliente" id="cliente" placeholder="Ex: Lucas" required>
+        </div>
+
+        <div class="campo">
+            <label for="mesa">Mesa</label>
+            <input type="text" name="mesa" id="mesa" placeholder="Ex: Mesa 4" required>
+        </div>
+
+        <div id="lista-itens">
+            <div class="item-pedido campo-duplo">
+                <div class="campo">
+                    <label>Escolha o prato:</label>
+                    <select name="prato_id[]">
+                        {% for p in pratos %}
+                            <option value="{{ p['id'] }}" {% if p['id'] == prato_selecionado %}selected{% endif %}>
+                                {{ p['nome'] }} (R$ {{ "%.2f|fomrat(p['preco'])" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Quantidade:</label>
+                    <div class="qtd-acoes">
+                        <input type="number" name="quantidade[]" min="1" max="20" value="1" required>
+                        <button type="button" class="btn-remover-item" onclick="removerItem(this)" title="Remover item">X</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-add-item" onclick="adicionarItem()">+ Adicionar outro item ao pedido</button>
+
+        <div class="campo">
+            <label for="observacao">Observações gerais (opcional):</label>
+            <input type="text" name="observacao" id="observacao" placeholder="Ex: sem manjericão, bebida com gelo...">
+        </div>
+
+        <button type="submit" class="btn-salvar">Enviar para a cozinha</button>
+    </form>
+
+    <h2 class="subtitulo-secao">Painel da Coziha {{ pedidos|lenght }}</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Mesa / Cliente</th>
+                <th>Pedido</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Ação</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ped in pedidos %}
+            <tr>
+                <td>{{ ped['id'] }}</td>
+                <td><strong>{{ ped['mesa'] }}</strong><br><small>{{ ped['cliente'] }}</small></td>
+                <td>
+                    {{ ped['quantidade'] }}x {{ ped['prato_nome'] }}
+                    {% if ped['observacao'] %}
+                        <br><small class="obs">Obs: {{ ped['observacao'] }}</small>
+                    {% endif %}
+                </td>
+                <td><strong>R$ {{ "%.2f"|format(ped['prato_preco'] * {{ ped['quantidade'] }}) }}</strong></td>
+                <td>
+                    <span class="status {{ 'pronto' if ped['status'] == 'Pronto' else 'Preparo' }}">{{ ped['status'] }}</span>
+                </td>
+                <td>
+                    {% if ped['status'] != 'Pronto' %}
+                        <a href="/pedidos/concluir/{{ ped['id'] }}" class="btn-concluir">Concluir</a>
+                    {% else %}
+                        <span>Entregue</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">Nenhum pedido na fila no momento.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <script>
+        function adicionarItem() {
+            const lista = document.getElementById("lista-itens");
+            const primeiroItem = lista.querySelector(".item-pedido");
+            const novoItem = primeiroItem.cloneNode(true);
+
+            // reseta a quantidade do novo item para 1
+            novoItem.querySelector("input[type='number']").value = 1;
+            lista.appendChild(novoItem);
+        }
+
+        function removerItem(botao) {
+            const lista = document.getElementById("lista-itens");
+            // Só remove se houver mais de 1 item na tela
+            if (lista.querySelectorAll(".item-pedido").length > 1) {
+                botao.closest(".item-pedido").remove();
+            }
+        }
+    </script>
+{% endblock %}
